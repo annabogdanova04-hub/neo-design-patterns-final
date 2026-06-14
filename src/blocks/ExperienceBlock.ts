@@ -3,31 +3,53 @@
  *
  * Блок досвіду роботи, який містить дочірні блоки проєктів
  */
-
-import { Experience, Project } from "../models/ResumeModel";
+import { Experience } from "../models/ResumeModel";
 import { IBlock } from "./BlockFactory";
 import { ProjectBlock } from "./ProjectBlock";
 import { HighlightDecorator } from "../decorators/HighlightDecorator";
 
+
 export class ExperienceBlock implements IBlock {
-  constructor(private d: Experience) {}
+  constructor(private readonly experience: Experience[]) {}
 
-  /**
-   * Рендеринг блоку досвіду роботи
-   *
-   * TODO: Реалізуйте метод render(), який створює DOM-елементи для секції досвіду
-   * та використовує патерн Composite для рендерингу проєктів всередині цієї секції.
-   */
-  render(): HTMLElement {
-    // Створюємо контейнер для досвіду роботи
-    const container = document.createElement("section");
-    container.className = "section experience";
-    container.innerHTML = "<h2>Experience</h2>";
+  public render(): HTMLElement {
+    const section = document.createElement("section");
+    section.classList.add("block", "experience-block");
 
-    // TODO: Для кожного досвіду створити div.experience-item з innerHTML (позиція, компанія, період)
-    // TODO: Додати проєкти (ProjectBlock, HighlightDecorator) до цього div
-    // TODO: Додати всі experience-item до секції
+    const heading = document.createElement("h3");
+    heading.textContent = "Досвід роботи";
+    section.appendChild(heading);
 
-    return container;
+    this.experience.forEach((exp) => {
+      const expItem = document.createElement("div");
+      expItem.classList.add("experience-item");
+
+      const position = document.createElement("h4");
+      position.textContent = `${exp.position} — ${exp.company}`;
+      expItem.appendChild(position);
+
+      const period = document.createElement("p");
+      period.classList.add("period");
+      period.textContent = `${exp.start} – ${exp.end}`;
+      expItem.appendChild(period);
+
+      const projectsContainer = document.createElement("div");
+      projectsContainer.classList.add("projects");
+
+      exp.projects.forEach((project) => {
+        let block: IBlock = new ProjectBlock(project);
+
+        if (project.isRecent) {
+          block = new HighlightDecorator(block);
+        }
+
+        projectsContainer.appendChild(block.render());
+      });
+
+      expItem.appendChild(projectsContainer);
+      section.appendChild(expItem);
+    });
+
+    return section;
   }
 }

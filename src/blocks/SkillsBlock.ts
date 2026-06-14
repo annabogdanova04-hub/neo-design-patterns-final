@@ -6,24 +6,39 @@ import { Skills } from "../models/ResumeModel";
 import { IBlock } from "./BlockFactory";
 
 export class SkillsBlock implements IBlock {
-  constructor(private d: Skills) {}
+  constructor(private readonly skills: Skills) {}
 
-  /**
-   * Рендеринг блоку навичок
-   *
-   * TODO: Реалізуйте метод для відображення категорій навичок
-   * та їх списків у вигляді HTML елементів
-   */
-  render(): HTMLElement {
-    // Створюємо секцію
-    const sec = document.createElement("section");
-    sec.className = "section skills";
-    sec.innerHTML = "<h2>Skills</h2>";
+  public render(): HTMLElement {
+    const section = document.createElement("section");
+    section.classList.add("block", "skills-block");
 
-    // TODO: Створіть список навичок, згрупований за категоріями
-    // Використайте Object.entries(this.d) для ітерації по всіх категоріях
-    // Створіть для кожної категорії елемент списку з назвою категорії та списком навичок
+    const heading = document.createElement("h3");
+    heading.textContent = "Навички";
+    section.appendChild(heading);
 
-    return sec;
+    section.appendChild(this.renderGroup("Основні", this.skills.core));
+    section.appendChild(this.renderGroup("Інструменти", this.skills.tools));
+    section.appendChild(this.renderGroup("Мови", this.skills.languages));
+
+    return section;
+  }
+
+  private renderGroup(title: string, items: string[]): HTMLElement {
+    const group = document.createElement("div");
+    group.classList.add("skills-group");
+
+    const groupTitle = document.createElement("h4");
+    groupTitle.textContent = title;
+    group.appendChild(groupTitle);
+
+    const list = document.createElement("ul");
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+    group.appendChild(list);
+
+    return group;
   }
 }

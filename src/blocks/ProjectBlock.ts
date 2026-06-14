@@ -6,22 +6,30 @@
 import { Project } from "../models/ResumeModel";
 import { IBlock } from "./BlockFactory";
 
+
 export class ProjectBlock implements IBlock {
-  constructor(private d: Project) {}
+  constructor(private readonly project: Project) {}
+
+  public render(): HTMLElement {
+    const div = document.createElement("div");
+    div.classList.add("project-item");
+
+    const name = document.createElement("h5");
+    name.textContent = this.project.name;
+    div.appendChild(name);
+
+    const description = document.createElement("p");
+    description.textContent = this.project.description;
+    div.appendChild(description);
+
+    return div;
+  }
 
   /**
-   * Рендеринг блоку проєкту
-   *
-   * TODO: Реалізуйте метод render(), який створює HTML-елементи
-   * для відображення даних проєкту
+   * Exposes the underlying project data so decorators
+   * can inspect it without changing the render logic.
    */
-  render(): HTMLElement {
-    // Створюємо контейнер для проєкту
-    const container = document.createElement("div");
-    container.className = "project-item";
-
-    // TODO: Заповнити container.textContent рядком: "• {name} – {description}"
-
-    return container;
+  public getProject(): Project {
+    return this.project;
   }
 }

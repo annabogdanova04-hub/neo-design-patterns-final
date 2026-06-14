@@ -1,30 +1,49 @@
-/**
- * Патерн Template Method: визначає скелет алгоритму,
- * делегуючи реалізацію деяких кроків підкласам.
- */
-export abstract class AbstractImporter<T> {
-  constructor(protected raw: unknown) {}
+import { ResumeModel } from "../models/ResumeModel";
 
-  import(): void {
-    this.validate();
-    const model = this.map();
+/**
+ * Template Method pattern.
+ * Defines the skeleton of the algorithm for importing and rendering
+ * a resume, while delegating the specific steps to subclasses.
+ */
+export abstract class AbstractImporter {
+  /**
+   * The template method — defines the fixed sequence of steps.
+   * Subclasses cannot override this method, only the individual steps.
+   */
+  public async import(jsonPath: string): Promise<void> {
+    const rawData = await this.load(jsonPath);
+    this.validate(rawData);
+    const model = this.map(rawData);
     this.render(model);
   }
 
-  // TODO: Реалізуйте ці абстрактні методи в підкласі:
+  /**
+   * Loads raw JSON data from the given path.
+   * Common to all importers, so implemented here.
+   */
+  protected async load(jsonPath: string): Promise<any> {
+    const response = await fetch(jsonPath);
+    if (!response.ok) {
+      throw new Error(`Failed to load resume data from ${jsonPath}`);
+    }
+    return response.json();
+  }
 
   /**
-   * Валідує вхідні дані перед обробкою
+   * Validates that the raw data contains all required sections.
+   * Must be implemented by subclasses.
    */
-  protected abstract validate(): void;
+  protected abstract validate(rawData: any): void;
 
   /**
-   * Перетворює вхідні дані на модель
+   * Maps raw JSON data to the internal ResumeModel representation.
+   * Must be implemented by subclasses.
    */
-  protected abstract map(): T;
+  protected abstract map(rawData: any): ResumeModel;
 
   /**
-   * Рендерить модель у DOM
+   * Renders the resume model into the DOM.
+   * Must be implemented by subclasses.
    */
-  protected abstract render(model: T): void;
+  protected abstract render(model: ResumeModel): void;
 }

@@ -6,22 +6,31 @@ import { Education } from "../models/ResumeModel";
 import { IBlock } from "./BlockFactory";
 
 export class EducationBlock implements IBlock {
-  constructor(private d: Education) {}
+  constructor(private readonly education: Education[]) {}
 
-  /**
-   * Рендеринг блоку освіти
-   *
-   * TODO: Реалізуйте метод для відображення інформації про освіту
-   */
-  render(): HTMLElement {
-    // Створюємо секцію
-    const el = document.createElement("section");
-    el.className = "section education";
-    el.innerHTML = "<h2>Education</h2>";
+  public render(): HTMLElement {
+    const section = document.createElement("section");
+    section.classList.add("block", "education-block");
 
-    // TODO: Додайте до секції інформацію про навчальний заклад (this.d.institution),
-    // отриманий ступінь (this.d.degree) та період навчання (this.d.graduation)
+    const heading = document.createElement("h3");
+    heading.textContent = "Освіта";
+    section.appendChild(heading);
 
-    return el;
+    this.education.forEach((edu) => {
+      const item = document.createElement("div");
+      item.classList.add("education-item");
+
+      const degree = document.createElement("h4");
+      degree.textContent = `${edu.degree}, ${edu.field}`;
+      item.appendChild(degree);
+
+      const institution = document.createElement("p");
+      institution.textContent = `${edu.institution} — ${edu.graduation}`;
+      item.appendChild(institution);
+
+      section.appendChild(item);
+    });
+
+    return section;
   }
 }

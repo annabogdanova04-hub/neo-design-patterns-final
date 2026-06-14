@@ -6,20 +6,20 @@ import { ResumeModel } from "../models/ResumeModel";
 import { IBlock } from "./BlockFactory";
 
 export class SummaryBlock implements IBlock {
-  constructor(private d: ResumeModel["summary"]) {}
+  constructor(private readonly summary: ResumeModel["summary"]) {}
 
-  /**
-   * Рендеринг блоку короткого опису
-   *
-   * TODO: Реалізуйте метод для відображення секції з коротким описом
-   */
-  render(): HTMLElement {
-    // Створюємо секцію
-    const el = document.createElement("section");
-    el.className = "section summary";
+  public render(): HTMLElement {
+    const section = document.createElement("section");
+    section.classList.add("block", "summary-block");
 
-    // TODO: Додайте до секції заголовок h2 і параграф з текстом опису (this.d.text)
+    const heading = document.createElement("h3");
+    heading.textContent = "Про мене";
+    section.appendChild(heading);
 
-    return el;
+    const text = document.createElement("p");
+    text.textContent = this.summary.text;
+    section.appendChild(text);
+
+    return section;
   }
 }
